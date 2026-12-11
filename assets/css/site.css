@@ -604,6 +604,21 @@ mark{
   text-decoration-thickness:2px;
   text-underline-offset:4px;
 }
+/* Co-authors link to their homepages, kept quieter than the author's own
+   underlined name: a dotted grey rule that turns solid green on hover. */
+.pub-authors a{
+  white-space:nowrap;
+  text-decoration:underline dotted;
+  text-decoration-color:var(--soft);
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+.pub-authors a:hover{
+  color:var(--ink);
+  background:var(--accent-tint);
+  text-decoration-style:solid;
+  text-decoration-color:var(--accent);
+}
 .pub-meta{
   display:flex;
   flex-wrap:wrap;
