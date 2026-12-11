@@ -194,30 +194,38 @@
     color:var(--muted);
     margin-bottom:8px;
   }
-  .summary{
+  .abstract{
+    margin:18px 0 16px;
+    border:2px solid #aaa390;
+    background:rgba(255,253,248,.75);
+  }
+  .abstract summary{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:12px 14px;
+    cursor:pointer;
+    list-style:none;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .abstract summary::-webkit-details-marker{display:none}
+  .abstract summary::after{
+    content:"[+]";
+    color:var(--accent);
+    flex-shrink:0;
+  }
+  .abstract[open] summary::after{content:"[−]"}
+  .abstract-content{
     max-width:760px;
-    margin:0 0 18px;
-    color:var(--ink);
-    font-family:inherit;
+    padding:0 14px 14px;
     font-size:16px;
     line-height:1.65;
   }
-  .claims{
-    margin:0 0 18px;
-    padding:16px 20px;
-    border-left:3px solid var(--accent);
-    background:rgba(255,253,248,.7);
-    font-size:13px;
-  }
-  .claims strong{color:var(--ink)}
-  .claims ul{margin:8px 0 0;padding-left:20px}
-  .claims li{margin:5px 0}
-  .entry-caveat{
-    margin:0 0 16px;
-    color:var(--muted);
-    font-size:12px;
-    font-style:italic;
-  }
+  .abstract-content p{margin:0}
   .meta{
     display:flex;
     flex-wrap:wrap;
@@ -328,37 +336,48 @@
                 <div class="entry-kicker">AI-GENERATED NOTE · PROPERTY TESTING</div>
                 <h3 class="paper-title">A Signed Birthday Paradox and Near-Optimal Bipartiteness Testing</h3>
                 <div class="authors">AI-generated manuscript · No human authorship claimed</div>
-                <p class="summary">
-                  The manuscript develops a framework for finding odd cycles by tracking
-                  opposite-parity revisits in reversible signed Markov chains. Its central
-                  signed birthday paradox relates the detection time to the trace of the
-                  squared signed Green operator, without requiring a mixing-time assumption.
-                  A trace bound and a variational localization principle are then combined
-                  with an anchor network to obtain near-optimal bipartiteness testers.
-                </p>
-                <div class="claims">
-                  <strong>Main results stated in the manuscript</strong>
-                  <ul>
-                    <li>Dense graph model: a one-sided adaptive tester using
-                      O(&epsilon;<sup>-3/2</sup> log<sup>6</sup>(1/&epsilon;)) adjacency queries.</li>
-                    <li>Bounded-degree model: a one-sided tester using
-                      O(&epsilon;<sup>-3/2</sup> log<sup>5/2</sup>(1/&epsilon;) &radic;n) neighbor queries.</li>
-                    <li>Robust subsampling: O(&epsilon;<sup>-1</sup> log(1/&epsilon;)) random
-                      vertices induce a subgraph that remains &Omega;(&epsilon;)-far from
-                      bipartite with probability at least 0.9.</li>
-                  </ul>
-                </div>
-                <p class="entry-caveat">
-                  This summary reflects the manuscript's stated claims; listing it here is
-                  not an independent verification of the results.
-                </p>
+                <details class="abstract">
+                  <summary>Abstract</summary>
+                  <div class="abstract-content">
+                    <p>
+                      We give a one-sided adaptive tester for bipartiteness in the dense graph model that makes
+                      O(&epsilon;<sup>−3/2</sup> log<sup>6</sup>(1/&epsilon;)) queries. This matches the
+                      &Omega;(&epsilon;<sup>−3/2</sup>) lower bound of Bogdanov and Trevisan up to
+                      polylogarithmic factors, and since non-adaptive testers need
+                      &Omega;(&epsilon;<sup>−2</sup>) queries, it answers their question of whether adaptivity
+                      helps for testing bipartiteness. In the bounded-degree graph model, the same approach
+                      gives a one-sided tester with
+                      O(&epsilon;<sup>−3/2</sup> log<sup>5/2</sup>(1/&epsilon;) &radic;n) queries, which
+                      matches the &Omega;(&radic;n) lower bound of Goldreich and Ron for constant
+                      &epsilon; and improves the O(&epsilon;<sup>−1/6</sup> &radic;n log n) bound of Fei
+                      and Rubinfeld. Our testers look for an odd cycle by running a random walk until it
+                      revisits a vertex with the opposite parity. We bound the time this takes by two results
+                      on reversible signed Markov chains. The first, a signed birthday paradox, states that
+                      if the signed transition operator D satisfies D &prec; I (that is, I − D is positive
+                      definite on L<sup>2</sup>(&pi;), for the reversible probability measure &pi;), then a
+                      stationary lazy walk of length
+                      O(&radic;tr((I − D)<sup>−2</sup>)) revisits some state with the opposite sign with
+                      constant probability, however slowly the chain mixes. The second is a sharp bound on
+                      this trace: if every partial signing of the states is violated at rate at least a times
+                      its stationary mass, then tr((I − D)<sup>−2</sup>) is at most O(a<sup>−3</sup>)
+                      times the sum, over all states, of the probability that a step from that state is not
+                      a positive holding step. A variational argument localizes every far-from-bipartite
+                      instance to a part of the chain where these results are effective. In the dense model
+                      the walk runs on an anchor network, which couples the graph to O(1/&epsilon;) random
+                      anchors, and we show that for every graph that is &epsilon;-far from bipartite, the
+                      effective electrical network induced on the anchors is
+                      &Omega;(&epsilon;/log(1/&epsilon;))-far from balanced. A variant of this argument,
+                      combined with matrix concentration, proves the robust-subsampling conjecture of
+                      Bogdanov and Li: the subgraph induced by O(&epsilon;<sup>−1</sup> log(1/&epsilon;))
+                      random vertices of such a graph is &Omega;(&epsilon;)-far from bipartite with
+                      probability at least 0.9.
+                    </p>
+                  </div>
+                </details>
                 <div class="meta">
                   <a href="https://github.com/wuwenhao2002/wuwenhao2002.github.io/tree/main/ai-notes/signed-birthday-paradox">GitHub record</a>
                 </div>
-                <p class="archive-note">
-                  The GitHub record contains metadata and a summary; the source PDF is not
-                  mirrored in the repository at present.
-                </p>
+
               </div>
             </article>
           </div>
