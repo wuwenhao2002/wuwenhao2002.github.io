@@ -338,37 +338,22 @@
                   <summary>Abstract</summary>
                   <div class="abstract-content">
                     <p>
-                      We give a one-sided adaptive tester for bipartiteness in the dense graph model that makes
-                      O(&epsilon;<sup>−3/2</sup> log<sup>6</sup>(1/&epsilon;)) queries. This matches the
-                      &Omega;(&epsilon;<sup>−3/2</sup>) lower bound of Bogdanov and Trevisan up to
-                      polylogarithmic factors, and since non-adaptive testers need
-                      &Omega;(&epsilon;<sup>−2</sup>) queries, it answers their question of whether adaptivity
-                      helps for testing bipartiteness. In the bounded-degree graph model, the same approach
-                      gives a one-sided tester with
-                      O(&epsilon;<sup>−3/2</sup> log<sup>5/2</sup>(1/&epsilon;) &radic;n) queries, which
-                      matches the &Omega;(&radic;n) lower bound of Goldreich and Ron for constant
-                      &epsilon; and improves the O(&epsilon;<sup>−1/6</sup> &radic;n log n) bound of Fei
-                      and Rubinfeld. Our testers look for an odd cycle by running a random walk until it
-                      revisits a vertex with the opposite parity. We bound the time this takes by two results
-                      on reversible signed Markov chains. The first, a signed birthday paradox, states that
-                      if the signed transition operator D satisfies D &prec; I (that is, I − D is positive
-                      definite on L<sup>2</sup>(&pi;), for the reversible probability measure &pi;), then a
-                      stationary lazy walk of length
-                      O(&radic;tr((I − D)<sup>−2</sup>)) revisits some state with the opposite sign with
-                      constant probability, however slowly the chain mixes. The second is a sharp bound on
-                      this trace: if every partial signing of the states is violated at rate at least a times
-                      its stationary mass, then tr((I − D)<sup>−2</sup>) is at most O(a<sup>−3</sup>)
-                      times the sum, over all states, of the probability that a step from that state is not
-                      a positive holding step. A variational argument localizes every far-from-bipartite
-                      instance to a part of the chain where these results are effective. In the dense model
-                      the walk runs on an anchor network, which couples the graph to O(1/&epsilon;) random
-                      anchors, and we show that for every graph that is &epsilon;-far from bipartite, the
-                      effective electrical network induced on the anchors is
-                      &Omega;(&epsilon;/log(1/&epsilon;))-far from balanced. A variant of this argument,
-                      combined with matrix concentration, proves the robust-subsampling conjecture of
-                      Bogdanov and Li: the subgraph induced by O(&epsilon;<sup>−1</sup> log(1/&epsilon;))
-                      random vertices of such a graph is &Omega;(&epsilon;)-far from bipartite with
+                      <strong>Results.</strong> The paper gives one-sided bipartiteness testers with
+                      query complexity O(&epsilon;<sup>−3/2</sup> log<sup>6</sup>(1/&epsilon;)) in
+                      the dense model and O(&epsilon;<sup>−3/2</sup> log<sup>5/2</sup>(1/&epsilon;)
+                      &radic;n) in the bounded-degree model. It also proves that
+                      O(&epsilon;<sup>−1</sup> log(1/&epsilon;)) uniformly sampled vertices are
+                      enough to preserve &Omega;(&epsilon;)-far-from-bipartite structure with
                       probability at least 0.9.
+                    </p>
+                    <p>
+                      <strong>Technique.</strong> The analysis models parity walks as reversible
+                      signed Markov chains. A signed birthday-paradox bound controls
+                      opposite-parity revisits through the trace of the squared signed Green
+                      operator; an isoperimetric trace bound and a variational localization
+                      argument then yield efficient testers. For dense graphs, an anchor network
+                      built from O(1/&epsilon;) random vertices makes the walk simulatable at
+                      low query cost.
                     </p>
                   </div>
                 </details>
