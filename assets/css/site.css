@@ -429,11 +429,12 @@ mark{
   background:#0c0c10;
   box-shadow:var(--px-line),var(--px-drop);
 }
+/* The files are pre-scaled to the shown sizes (srcset), so smooth scaling is
+   right here: nearest-neighbour turned the odd scale steps into jagged specks. */
 .portrait-frame img{
   width:100%;
   height:auto;
   aspect-ratio:440/566;
-  image-rendering:pixelated;
 }
 /* a single gold pixel, like the favicon's */
 .portrait-frame::after{
