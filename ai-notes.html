@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Notes — Wenhao Wu</title>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
+<link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml">
+<meta name="description" content="AI-generated research notes shared by Wenhao Wu for transparent community scrutiny and discussion.">
+<link rel="canonical" href="https://wuwenhao2002.github.io/ai-notes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wenhao Wu">
+<meta property="og:title" content="AI Notes — Wenhao Wu">
+<meta property="og:description" content="AI-generated research notes shared for transparent community scrutiny and discussion.">
+<meta property="og:url" content="https://wuwenhao2002.github.io/ai-notes.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AI Notes — Wenhao Wu">
+<meta name="twitter:description" content="AI-generated research notes shared for transparent community scrutiny and discussion.">
+<style>
+  :root{
+    --bg:#f6f2e8;
+    --paper:#fffdf8;
+    --ink:#171712;
+    --muted:#47453f;
+    --line:#171712;
+    --accent:#2f6b49;
+    --accent2:#a44b2a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:var(--bg);
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-weight:500;
+    line-height:1.65;
+  }
+  a{color:inherit}
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:0 28px;
+    position:relative;
+  }
+  .wrap:before,.wrap:after{
+    content:"";
+    position:fixed;
+    width:8px;
+    height:8px;
+    background:var(--accent);
+    opacity:.28;
+    pointer-events:none;
+  }
+  .wrap:before{
+    left:18px;
+    bottom:18px;
+    box-shadow:10px 0 0 var(--accent),0 10px 0 var(--accent);
+  }
+  .wrap:after{
+    right:18px;
+    top:18px;
+    box-shadow:-10px 0 0 var(--accent),0 10px 0 var(--accent);
+  }
+  .pixel-frame{
+    background:var(--paper);
+    border:3px solid var(--line);
+    box-shadow:6px 0 0 var(--line),0 6px 0 var(--line);
+  }
+  .pixel-label{
+    display:inline-block;
+    background:var(--ink);
+    color:var(--paper);
+    padding:5px 8px 4px;
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  nav{
+    margin-top:24px;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brand{
+    text-decoration:none;
+    font-weight:800;
+    letter-spacing:.05em;
+  }
+  .brand:before{content:"> ";color:var(--accent)}
+  .navlinks{
+    display:flex;
+    gap:18px;
+    font-size:13px;
+    font-weight:800;
+  }
+  .navlinks a{
+    text-decoration:none;
+    color:var(--muted);
+  }
+  .navlinks a:hover,.navlinks a[aria-current="page"]{color:var(--accent)}
+  .navlinks a:hover:before{content:"["}
+  .navlinks a:hover:after{content:"]"}
+  .page-head{padding:78px 0 58px}
+  h1{
+    margin:18px 0;
+    font-size:clamp(42px,7vw,72px);
+    line-height:.98;
+    letter-spacing:-.055em;
+    text-transform:uppercase;
+    font-weight:900;
+  }
+  .page-head p{
+    margin:0;
+    color:var(--muted);
+    max-width:760px;
+    font-weight:550;
+  }
+  .back-link{
+    display:inline-block;
+    margin-top:18px;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    border-bottom:2px solid var(--ink);
+  }
+  .back-link:hover{color:var(--accent);border-color:var(--accent)}
+  section{
+    padding:58px 0;
+    border-top:3px solid var(--ink);
+  }
+  .section-grid{
+    display:grid;
+    grid-template-columns:180px 1fr;
+    gap:44px;
+  }
+  h2{
+    margin:0;
+    font-size:14px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    color:var(--muted);
+  }
+  h2:before{content:"■ ";color:var(--accent)}
+  .disclosure-copy{
+    max-width:760px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:18px;
+    line-height:1.7;
+  }
+  .disclosure-copy p{margin:0 0 16px}
+  .disclosure-copy p:last-child{margin-bottom:0}
+  .papers{display:flex;flex-direction:column}
+  .paper{
+    display:grid;
+    grid-template-columns:90px 1fr;
+    gap:20px;
+    padding:28px 0;
+    border-bottom:2px dashed #aaa390;
+  }
+  .paper:first-child{padding-top:0}
+  .year{
+    font-size:14px;
+    font-weight:800;
+    color:var(--muted);
+    padding-top:4px;
+  }
+  .year:before{content:"["}
+  .year:after{content:"]"}
+  .entry-kicker{
+    margin-bottom:10px;
+    color:var(--accent);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+  .paper-title{
+    margin:0 0 9px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:25px;
+    line-height:1.35;
+    font-weight:600;
+  }
+  .authors{
+    margin-bottom:14px;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:700;
+  }
+  .summary{
+    max-width:760px;
+    margin:0 0 18px;
+    color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:17px;
+    line-height:1.65;
+  }
+  .claims{
+    margin:0 0 18px;
+    padding:16px 20px;
+    border-left:3px solid var(--accent);
+    background:rgba(255,253,248,.7);
+    font-size:13px;
+  }
+  .claims strong{color:var(--ink)}
+  .claims ul{margin:8px 0 0;padding-left:20px}
+  .claims li{margin:5px 0}
+  .entry-caveat{
+    margin:0 0 16px;
+    color:var(--muted);
+    font-size:12px;
+    font-style:italic;
+  }
+  .meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    font-size:13px;
+    font-weight:900;
+    text-transform:uppercase;
+  }
+  .meta a{
+    color:var(--accent);
+    text-decoration:none;
+    border-bottom:1px solid currentColor;
+  }
+  .meta a:before{content:"↳ "}
+  .archive-note{
+    margin:10px 0 0;
+    color:var(--muted);
+    font-size:11px;
+  }
+  footer{
+    margin:54px 0 34px;
+    padding:16px 18px;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .blink{
+    display:inline-block;
+    width:8px;height:12px;
+    background:var(--accent);
+    margin-left:5px;
+    vertical-align:-1px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+  @media(max-width:760px){
+    .navlinks{display:none}
+    .section-grid{grid-template-columns:1fr;gap:22px}
+    .paper{grid-template-columns:1fr;gap:8px}
+    .year{padding:0}
+    .disclosure-copy{font-size:17px}
+    footer{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="pixel-frame">
+      <a class="brand" href="index.html">WENHAO_WU</a>
+      <div class="navlinks">
+        <a href="publications.html">PUBLICATIONS</a>
+        <a href="ai-notes.html" aria-current="page">AI NOTES</a>
+        <a href="experience.html">EXPERIENCE</a>
+        <a href="https://c-come.github.io/">BLOG ↗</a>
+        <a href="mailto:wenhao008@e.ntu.edu.sg">CONTACT</a>
+      </div>
+    </nav>
+
+    <main>
+      <header class="page-head">
+        <span class="pixel-label">AI-GENERATED RESEARCH</span>
+        <h1>AI Notes</h1>
+        <p>
+          Research texts generated with substantial AI assistance and shared openly for
+          scrutiny, discussion, and possible further development.
+        </p>
+        <a class="back-link" href="index.html">← HOME</a>
+      </header>
+
+      <section id="disclosure">
+        <div class="section-grid">
+          <h2>Disclosure</h2>
+          <div class="disclosure-copy">
+            <p>
+              AI Notes is a separate collection of AI-generated research artifacts. I do not
+              claim authorship of these texts, and an entry here does not imply that I have
+              independently understood every argument, verified every detail, or endorsed
+              every statement. I share them because I believe they may contain ideas worth
+              exposing to the research community.
+            </p>
+            <p>
+              AI-assisted cross-checking and, where applicable, machine-checkable
+              formalization (for example, in Lean) can substantially increase my confidence
+              in a manuscript. They are not a universal guarantee of correctness: the scope
+              of a verification and the assumptions encoded in it matter. Readers are
+              invited to scrutinize the arguments, reproduce results, and report errors.
+            </p>
+            <p>
+              A note may or may not be submitted to Hexagon; any such status will be stated
+              only when applicable. I will consider arXiv and subsequent conference or
+              journal submissions only after I have personally understood the work and
+              adapted it into a form suitable for human scholarly reading. AI Notes should
+              therefore not be read as conventional publications or as claims of peer review.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="entries">
+        <div class="section-grid">
+          <h2>Entries</h2>
+          <div class="papers">
+            <article class="paper" id="signed-birthday-paradox">
+              <div class="year">2026.12</div>
+              <div>
+                <div class="entry-kicker">AI-GENERATED NOTE · PROPERTY TESTING</div>
+                <h3 class="paper-title">A Signed Birthday Paradox and Near-Optimal Bipartiteness Testing</h3>
+                <div class="authors">AI-generated manuscript · No human authorship claimed</div>
+                <p class="summary">
+                  The manuscript develops a framework for finding odd cycles by tracking
+                  opposite-parity revisits in reversible signed Markov chains. Its central
+                  signed birthday paradox relates the detection time to the trace of the
+                  squared signed Green operator, without requiring a mixing-time assumption.
+                  A trace bound and a variational localization principle are then combined
+                  with an anchor network to obtain near-optimal bipartiteness testers.
+                </p>
+                <div class="claims">
+                  <strong>Main results stated in the manuscript</strong>
+                  <ul>
+                    <li>Dense graph model: a one-sided adaptive tester using
+                      O(&epsilon;<sup>-3/2</sup> log<sup>6</sup>(1/&epsilon;)) adjacency queries.</li>
+                    <li>Bounded-degree model: a one-sided tester using
+                      O(&epsilon;<sup>-3/2</sup> log<sup>5/2</sup>(1/&epsilon;) &radic;n) neighbor queries.</li>
+                    <li>Robust subsampling: O(&epsilon;<sup>-1</sup> log(1/&epsilon;)) random
+                      vertices induce a subgraph that remains &Omega;(&epsilon;)-far from
+                      bipartite with probability at least 0.9.</li>
+                  </ul>
+                </div>
+                <p class="entry-caveat">
+                  This summary reflects the manuscript's stated claims; listing it here is
+                  not an independent verification of the results.
+                </p>
+                <div class="meta">
+                  <a href="https://github.com/wuwenhao2002/wuwenhao2002.github.io/tree/main/ai-notes/signed-birthday-paradox">GitHub record</a>
+                </div>
+                <p class="archive-note">
+                  The GitHub record contains metadata and a summary; the source PDF is not
+                  mirrored in the repository at present.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pixel-frame">
+      <span>© 2026 WENHAO WU</span>
+      <span>SYSTEM READY<span class="blink"></span></span>
+    </footer>
+  </div>
+</body>
+</html>
