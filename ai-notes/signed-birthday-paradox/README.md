@@ -28,7 +28,7 @@ These are the manuscript's stated claims, not an independent verification by thi
 
 ## Source availability
 
-The source PDF supplied for this entry is not currently mirrored in this repository. This README is a metadata and summary record, not the full manuscript.
+The full 46-page manuscript is available as [PDF](./Optimal_Bipartiteness_Tester-5.pdf).
 
 ---
 
