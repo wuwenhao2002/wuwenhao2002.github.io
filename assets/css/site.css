@@ -1,0 +1,990 @@
+/* ==========================================================================
+   Wenhao Wu · pixel academic homepage — shared stylesheet
+   Used by index.html, publications.html, ai-notes.html and experience.html.
+
+   Two voices:
+   - pixel  (Silkscreen): names, labels, dates, navigation, buttons.
+            Its grid is 1/8 em, so it is only set at multiples of 8px.
+   - text   (Literata): everything meant to be read.
+   Fonts are self-hosted (assets/fonts, SIL OFL 1.1) so the site never
+   waits on a third-party font CDN.
+   ========================================================================== */
+
+@font-face{
+  font-family:"Silkscreen";
+  src:url("../fonts/silkscreen-400.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:"Silkscreen";
+  src:url("../fonts/silkscreen-700.woff2") format("woff2");
+  font-weight:700;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:"Literata";
+  src:url("../fonts/literata-latin.woff2") format("woff2");
+  font-weight:400 900;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:"Literata";
+  src:url("../fonts/literata-greek.woff2") format("woff2");
+  font-weight:400 900;font-style:normal;font-display:swap;
+  unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
+}
+/* 武文浩 only: a three-glyph subset of DotGothic16 (16-dot grid). */
+@font-face{
+  font-family:"Pixel Han";
+  src:url("../fonts/dotgothic16-subset.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+  unicode-range:U+6587,U+6B66,U+6D69;
+}
+
+/* --------------------------------------------------------------------------
+   Tokens
+   -------------------------------------------------------------------------- */
+:root{
+  --bg:#f6f2e8;          /* cream canvas */
+  --paper:#fffdf8;       /* raised surfaces */
+  --sunk:#ece5d3;        /* hover wells */
+  --ink:#171712;         /* text, borders, shadows (16:1 on --bg) */
+  --muted:#514d43;       /* secondary text (7.4:1 on --bg) */
+  --soft:#8f8873;        /* decoration only, never text */
+  --rule:#cbc2ab;        /* dotted rules, idle graph edges */
+  --accent:#2f6b49;      /* brand green (5.6:1 on --bg) */
+  --accent-deep:#214d34;
+  --accent-tint:#d9e7da;
+  --gold:#d6aa62;        /* the favicon's spare pixel */
+
+  --pixel:"Silkscreen",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --text:"Literata",Georgia,"Times New Roman","Noto Serif",serif;
+  --han:"Pixel Han","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+
+  --wrap:1080px;
+  --gutter:32px;
+
+  /* Pixel box: a 3px border drawn as four offset shadows leaves the
+     corners empty (a notched, pixel-art outline); the extra shadows build a
+     stepped drop shadow. The box needs 3px of room on the top/left and
+     9px on the bottom/right. */
+  --px-line:
+    0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink),
+    -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  --px-drop:
+    9px 6px 0 0 var(--ink), 6px 9px 0 0 var(--ink),
+    3px 6px 0 0 var(--ink), 6px 3px 0 0 var(--ink);
+  --px-drop-sm:
+    6px 3px 0 0 var(--ink), 3px 6px 0 0 var(--ink);
+
+  --dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23171712' fill-opacity='.075'/%3E%3C/svg%3E");
+  --rule-dots:linear-gradient(90deg,var(--rule) 0 4px,transparent 4px) 0 0/8px 2px repeat-x;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+*,*::before,*::after{box-sizing:border-box}
+html{
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body{
+  margin:0;
+  color:var(--ink);
+  background:var(--bg) var(--dots) 0 0/24px 24px;
+  font:400 18px/1.7 var(--text);
+  font-kerning:normal;
+  overflow-wrap:break-word;
+}
+::selection{background:var(--accent);color:var(--paper)}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+p{margin:0}
+strong{font-weight:600}
+sup,sub{line-height:0}
+
+/* Pixel voice, shared by every label-like element. */
+.px,
+.brand,
+.nav-links a,
+.kicker,
+.btn,
+.chip,
+.status,
+.section-title,
+.feed-date,
+.feed-kind,
+.pub-date,
+.abstract summary,
+.tl-time,
+.site-footer,
+.visitor-card-head,
+.visitor-card-label,
+.visitor-tab,
+.skip{
+  font-family:var(--pixel);
+  font-size:16px;
+  line-height:24px;
+  font-weight:400;
+  letter-spacing:0;
+  text-transform:uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Pixel icons — 1 icon pixel = 2 CSS px (so they sit on Silkscreen's grid at
+   16px). Bitmaps are generated from ASCII art; see the list at the bottom.
+   -------------------------------------------------------------------------- */
+.i{
+  --s:2px;
+  display:inline-block;
+  flex:none;
+  width:calc(var(--w) * var(--s));
+  height:calc(var(--h) * var(--s));
+  background:currentColor;
+  -webkit-mask:var(--m) center/100% 100% no-repeat;
+  mask:var(--m) center/100% 100% no-repeat;
+  vertical-align:-1px;
+}
+.i-3{--s:3px}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+.wrap{
+  position:relative;
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:0 var(--gutter);
+}
+
+.skip{
+  position:absolute;
+  z-index:100;
+  left:16px;
+  top:-64px;
+  padding:8px 12px;
+  color:var(--paper);
+  background:var(--ink);
+  text-decoration:none;
+}
+.skip:focus{top:16px}
+
+/* Two pixel clusters pinned to the viewport corners (wide screens only). */
+@media (min-width:1240px){
+  body::before,
+  body::after{
+    content:"";
+    position:fixed;
+    z-index:0;
+    width:8px;
+    height:8px;
+    pointer-events:none;
+    opacity:.55;
+  }
+  body::before{
+    left:24px;
+    bottom:24px;
+    background:var(--accent);
+    box-shadow:10px 0 0 var(--gold),0 -10px 0 var(--accent);
+  }
+  body::after{
+    right:24px;
+    top:24px;
+    background:var(--accent);
+    box-shadow:-10px 0 0 var(--accent),0 10px 0 var(--gold);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Navigation
+   -------------------------------------------------------------------------- */
+.site-nav{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 24px;
+  margin:27px 9px 0 3px;
+  padding:10px 12px;
+  background:var(--paper);
+  box-shadow:var(--px-line),var(--px-drop);
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  color:var(--ink);
+}
+.brand img{
+  width:32px;
+  height:32px;
+  image-rendering:pixelated;
+}
+.nav-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 6px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.nav-links a{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 10px;
+  color:var(--muted);
+  text-decoration:none;
+}
+.nav-links a:hover{color:var(--ink);background:var(--sunk)}
+.nav-links a[aria-current="page"]{
+  color:var(--paper);
+  background:var(--accent);
+  box-shadow:0 -2px 0 0 var(--accent),0 2px 0 0 var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Shared components
+   -------------------------------------------------------------------------- */
+
+/* Kicker: a small inverted label above page titles. */
+.kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:0 2px;
+  padding:4px 8px;
+  color:var(--paper);
+  background:var(--ink);
+  box-shadow:0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink),-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink);
+}
+.kicker .i{color:var(--gold)}
+
+/* Pixel button. Hover lifts nothing; press sinks it into its own shadow. */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin:3px 9px 9px 3px;
+  padding:8px 14px;
+  color:var(--ink);
+  background:var(--paper);
+  text-decoration:none;
+  cursor:pointer;
+  box-shadow:var(--px-line),var(--px-drop-sm);
+  transition:transform 60ms steps(1),box-shadow 60ms steps(1),background-color 60ms steps(1);
+}
+.btn:hover{background:var(--accent-tint)}
+.btn:active{
+  transform:translate(3px,3px);
+  box-shadow:var(--px-line);
+}
+.btn .i-ext{margin-left:-2px;color:var(--accent)}
+.btn-sm{padding:4px 10px;gap:8px}
+.btn-primary{color:var(--paper);background:var(--accent)}
+.btn-primary:hover{background:var(--accent-deep)}
+.btn-primary .i-ext{color:var(--gold)}
+
+/* Chips / status pills (outlined or filled, notched corners). */
+.chip,
+.status{
+  --c:var(--muted);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:2px;
+  padding:0 8px;
+  color:var(--c);
+  background:var(--paper);
+  box-shadow:0 -2px 0 0 var(--c),0 2px 0 0 var(--c),-2px 0 0 0 var(--c),2px 0 0 0 var(--c);
+  white-space:nowrap;
+}
+.status.is-accepted{
+  --c:var(--accent);
+  color:var(--paper);
+  background:var(--accent);
+}
+.status.is-accepted .i{color:var(--gold)}
+
+/* Highlighter for key phrases in running text. */
+mark{
+  color:inherit;
+  background:linear-gradient(transparent 58%,var(--accent-tint) 58%);
+  padding:0 2px;
+}
+
+/* Prose links: ink text, thick green pixel underline. */
+.prose a,
+.feed-link,
+.inline-link{
+  color:var(--ink);
+  text-decoration:underline;
+  text-decoration-color:var(--accent);
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+.prose a:hover,
+.feed-link:hover,
+.inline-link:hover{
+  background:var(--accent-tint);
+  text-decoration-color:var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Sections
+   -------------------------------------------------------------------------- */
+.section{
+  padding:64px 0;
+  background:var(--rule-dots);
+}
+.section-grid{
+  display:grid;
+  grid-template-columns:200px minmax(0,1fr);
+  gap:40px;
+}
+.section-title{
+  position:sticky;
+  top:24px;
+  align-self:start;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0;
+  color:var(--ink);
+}
+.section-title .tile{
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  flex:none;
+  color:var(--paper);
+  background:var(--accent);
+  box-shadow:0 -2px 0 0 var(--accent),0 2px 0 0 var(--accent),-2px 0 0 0 var(--accent),2px 0 0 0 var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Home: hero
+   -------------------------------------------------------------------------- */
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 232px;
+  gap:24px 56px;
+  align-items:start;
+  padding:72px 0 40px;
+}
+/* Display titles: Silkscreen at a multiple of 8px, tracked in by exactly one
+   font pixel (1/8 em) and given a half-pixel green drop. */
+.hero-name,
+.page-title{
+  font-family:var(--pixel);
+  font-weight:400;
+  letter-spacing:-.125em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.hero-name{
+  margin:28px 0 0;
+  font-size:96px;
+  line-height:96px;
+  text-shadow:6px 6px 0 var(--accent);
+}
+.hero-han{
+  margin:20px 0 0;
+  font-family:var(--han);
+  font-size:32px;
+  line-height:40px;
+  letter-spacing:6px;
+  color:var(--muted);
+}
+.hero-lead{
+  max-width:30em;
+  margin:32px 0 0;
+  font-size:22px;
+  line-height:1.55;
+}
+.hero-sub{
+  max-width:36em;
+  margin:14px 0 0;
+  color:var(--muted);
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  margin:28px 0 0;
+}
+
+.portrait{
+  margin:3px 9px 9px 3px;
+  padding:0;
+}
+.portrait-frame{
+  position:relative;
+  background:#0c0c10;
+  box-shadow:var(--px-line),var(--px-drop);
+}
+.portrait-frame img{
+  width:100%;
+  height:auto;
+  aspect-ratio:440/566;
+  image-rendering:pixelated;
+}
+/* a single gold pixel, like the favicon's */
+.portrait-frame::after{
+  content:"";
+  position:absolute;
+  top:10px;
+  right:10px;
+  width:12px;
+  height:6px;
+  background:var(--gold);
+}
+.portrait figcaption{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:18px;
+  color:var(--muted);
+}
+.portrait figcaption b{font-weight:400;color:var(--accent)}
+
+/* --------------------------------------------------------------------------
+   Home: the online-matching divider (pure decoration, aria-hidden)
+   -------------------------------------------------------------------------- */
+.match-rule{
+  display:block;
+  width:100%;
+  height:48px;
+  margin:8px 0 0;
+  overflow:hidden;
+}
+.mr-cand{fill:var(--rule)}
+.mr-top{fill:var(--ink)}
+.mr-edge,
+.mr-node{fill:var(--accent)}
+.is-unmatched .mr-node{fill:var(--soft)}
+/* Arrivals pop in one by one (in a random order); an offline vertex turns
+   green at the moment it is matched. */
+.mr-arrival,
+.mr-top.is-matched{
+  /* step-start: the end state applies as soon as the delay is over (a
+     steps(1,end) timing can stall at progress 0.9999… after rounding) */
+  animation:mr-arrive 10ms step-start forwards;
+  animation-delay:calc(400ms + var(--j) * 140ms);
+}
+.mr-arrival{opacity:0}
+.mr-top.is-matched{animation-name:mr-match}
+@keyframes mr-arrive{to{opacity:1}}
+@keyframes mr-match{to{fill:var(--accent)}}
+/* the divider already separates the hero from the first section */
+.match-rule + .section{background:none;padding-top:48px}
+
+/* --------------------------------------------------------------------------
+   Home: news feed & service
+   -------------------------------------------------------------------------- */
+.feed{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.feed-item{
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr);
+  gap:4px 24px;
+  padding:22px 0;
+}
+.feed-item:first-child{padding-top:0}
+.feed-item + .feed-item{background:var(--rule-dots)}
+.feed-date{
+  color:var(--muted);
+  padding-top:1px;
+}
+.feed-kind{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 4px;
+  color:var(--muted);
+}
+.feed-kind.is-accepted{color:var(--accent)}
+.feed-link{font-size:18px;line-height:1.55}
+
+.service{margin:0}
+.service-row{
+  display:grid;
+  grid-template-columns:180px minmax(0,1fr);
+  gap:8px 24px;
+  align-items:center;
+}
+.service dt{
+  font-family:var(--pixel);
+  font-size:16px;
+  line-height:24px;
+  text-transform:uppercase;
+}
+.service dd{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  margin:0;
+}
+
+/* --------------------------------------------------------------------------
+   Inner pages: header
+   -------------------------------------------------------------------------- */
+.page-head{padding:72px 0 56px}
+.page-title{
+  margin:28px 0 0;
+  font-size:64px;
+  line-height:64px;
+  text-shadow:4px 4px 0 var(--accent);
+}
+.page-intro{
+  max-width:38em;
+  margin:28px 0 0;
+  color:var(--muted);
+}
+.page-head .btn{margin-top:28px}
+
+/* --------------------------------------------------------------------------
+   Publications & AI notes: entries
+   -------------------------------------------------------------------------- */
+.pubs{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.pubs > li{padding:28px 0}
+.pubs > li:first-child{padding-top:0}
+.pubs > li + li{background:var(--rule-dots)}
+.paper{
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr);
+  gap:8px 24px;
+  scroll-margin-top:32px;
+}
+.pub-date{
+  color:var(--muted);
+  padding-top:4px;
+}
+.pub-title{
+  margin:0;
+  font-size:22px;
+  line-height:1.4;
+  font-weight:600;
+  letter-spacing:-.005em;
+}
+.pub-title a{
+  text-decoration:none;
+  background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 2px no-repeat;
+}
+.pub-title a:hover{
+  color:var(--accent-deep);
+  background-size:100% 2px;
+}
+.pub-authors{
+  margin:8px 0 0;
+  font-size:16px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.pub-authors strong{
+  color:var(--ink);
+  font-weight:600;
+  white-space:nowrap;
+  text-decoration:underline;
+  text-decoration-color:var(--accent);
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+.pub-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 14px;
+  margin:14px 0 0;
+}
+.pub-meta .btn{margin:3px 9px 9px 3px}
+
+/* A paper reached through a #fragment (e.g. from the news feed) flashes. */
+.paper:target .pub-title{
+  background:linear-gradient(transparent 58%,var(--accent-tint) 58%);
+}
+.paper:target .pub-date{color:var(--accent)}
+
+.entry-kicker{
+  display:inline-flex;
+  margin:0 0 10px;
+}
+
+/* Collapsible abstract. */
+.abstract{
+  margin:16px 9px 4px 3px;
+  background:var(--paper);
+  box-shadow:var(--px-line),var(--px-drop-sm);
+}
+.abstract summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:10px 14px;
+  cursor:pointer;
+  list-style:none;
+}
+.abstract summary::-webkit-details-marker{display:none}
+.abstract summary:hover{background:var(--sunk)}
+.abstract summary::after{
+  content:"[+]";
+  color:var(--accent);
+}
+.abstract[open] summary::after{content:"[-]"}
+.abstract[open] summary{background:var(--ink);color:var(--paper)}
+.abstract[open] summary::after{color:var(--gold)}
+.abstract-content{
+  max-width:42em;
+  padding:16px 18px 18px;
+  font-size:17px;
+  line-height:1.7;
+}
+.abstract-content p + p{margin-top:12px}
+.abstract-content strong{font-weight:650}
+
+/* --------------------------------------------------------------------------
+   AI notes: disclosure callout
+   -------------------------------------------------------------------------- */
+.callout{
+  position:relative;
+  margin:12px 9px 9px 3px;
+  padding:36px 28px 26px;
+  background:var(--paper);
+  box-shadow:var(--px-line),var(--px-drop);
+}
+.callout > .kicker{
+  position:absolute;
+  top:-14px;
+  left:20px;
+  margin:0;
+  background:var(--accent);
+  box-shadow:0 -2px 0 0 var(--accent),0 2px 0 0 var(--accent),-2px 0 0 0 var(--accent),2px 0 0 0 var(--accent);
+}
+.callout p{max-width:40em}
+.callout p + p{margin-top:16px}
+
+/* --------------------------------------------------------------------------
+   Experience: quest-log timeline
+   -------------------------------------------------------------------------- */
+.timeline{
+  position:relative;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.tl-item{
+  position:relative;
+  padding:0 0 44px 44px;
+}
+.tl-item:last-child{padding-bottom:0}
+/* dashed path from each node down to the next one */
+.tl-item:not(:last-child)::after{
+  content:"";
+  position:absolute;
+  left:7px;
+  top:32px;
+  bottom:-2px;
+  width:2px;
+  background:linear-gradient(var(--soft) 0 6px,transparent 6px) 0 0/2px 12px repeat-y;
+}
+.tl-item::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:6px;
+  width:16px;
+  height:16px;
+  background:var(--paper);
+  box-shadow:var(--px-line);
+}
+.tl-item.is-current::before{
+  background:var(--accent);
+  box-shadow:0 -3px 0 0 var(--accent),0 3px 0 0 var(--accent),-3px 0 0 0 var(--accent),3px 0 0 0 var(--accent);
+}
+.tl-time{
+  display:inline-block;
+  color:var(--muted);
+}
+.tl-item.is-current .tl-time{color:var(--accent)}
+.tl-title{
+  margin:6px 0 0;
+  font-size:24px;
+  line-height:1.35;
+  font-weight:600;
+}
+.tl-place{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin:6px 0 0;
+  font-weight:600;
+}
+.tl-place .i{color:var(--accent)}
+.tl-desc{
+  max-width:38em;
+  margin:8px 0 0;
+  color:var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+.site-footer{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 24px;
+  margin:48px 9px 48px 3px;
+  padding:12px 16px;
+  color:var(--muted);
+  background:var(--paper);
+  box-shadow:var(--px-line),var(--px-drop);
+}
+.site-footer a{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--ink);
+  text-decoration:none;
+}
+.site-footer a:hover{color:var(--accent)}
+.blink{
+  display:inline-block;
+  width:10px;
+  height:14px;
+  margin-left:8px;
+  vertical-align:-1px;
+  background:var(--accent);
+  animation:blink 1s steps(1) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* --------------------------------------------------------------------------
+   Floating visitor log (home page). The iframe stays mounted while the card
+   is minimized, so closing the panel does not turn off visit logging.
+   -------------------------------------------------------------------------- */
+.world-counter{
+  position:fixed;
+  z-index:50;
+  right:24px;
+  bottom:24px;
+  width:min(316px,calc(100vw - 40px));
+}
+.visitor-card{
+  background:var(--paper);
+  box-shadow:var(--px-line),var(--px-drop);
+}
+.visitor-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 8px 8px 12px;
+  color:var(--paper);
+  background:var(--ink);
+}
+.visitor-card-head > span{display:inline-flex;align-items:center;gap:10px}
+.visitor-card-head .i{color:#8fd39a}
+.visitor-close{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  flex:none;
+  padding:0;
+  color:var(--paper);
+  background:transparent;
+  border:2px solid var(--paper);
+  appearance:none;
+  -webkit-appearance:none;
+  cursor:pointer;
+}
+/* A true 5x5-pixel X, drawn without font metrics. */
+.visitor-close::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:3px;
+  height:3px;
+  background:currentColor;
+  transform:translate(-50%,-50%);
+  box-shadow:
+    -6px -6px 0 currentColor, 6px -6px 0 currentColor,
+    -3px -3px 0 currentColor, 3px -3px 0 currentColor,
+    -3px 3px 0 currentColor, 3px 3px 0 currentColor,
+    -6px 6px 0 currentColor, 6px 6px 0 currentColor;
+}
+.visitor-close:hover,
+.visitor-close:focus-visible{color:var(--ink);background:var(--paper)}
+.visitor-card-body{padding:12px 12px 10px}
+.visitor-card-label{
+  display:flex;
+  justify-content:space-between;
+  margin:0 0 8px;
+  color:var(--accent);
+}
+.visitor-country-frame{
+  display:block;
+  width:100%;
+  height:108px;
+  border:0;
+  background:var(--paper);
+}
+.visitor-note{
+  margin:8px 0 0;
+  font-size:13px;
+  line-height:1.5;
+  color:var(--muted);
+}
+.visitor-note a{color:var(--accent-deep)}
+.visitor-tab{
+  display:none;
+  align-items:center;
+  gap:10px;
+  margin:3px 9px 9px 3px;
+  padding:8px 12px;
+  color:var(--ink);
+  background:var(--paper);
+  border:0;
+  cursor:pointer;
+  box-shadow:var(--px-line),var(--px-drop-sm);
+}
+.visitor-tab .i{color:var(--accent)}
+.visitor-tab:hover,
+.visitor-tab:focus-visible{color:var(--paper);background:var(--accent)}
+.visitor-tab:hover .i,
+.visitor-tab:focus-visible .i{color:var(--paper)}
+.world-counter.is-minimized{width:auto}
+.world-counter.is-minimized .visitor-card{
+  position:absolute;
+  right:0;
+  bottom:0;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+}
+.world-counter.is-minimized .visitor-tab{display:inline-flex}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+/* The floating visitor tab only ever sits in the empty page margin, never on
+   top of text: full label from 1620px, icon only from 1280px. Below that it
+   joins the page flow under the footer (still mounted, so visits are still
+   logged). */
+@media (max-width:1619px){
+  .visitor-tab-label{display:none}
+}
+@media (max-width:1279px){
+  .world-counter,
+  .world-counter.is-minimized{
+    position:relative;
+    right:auto;
+    bottom:auto;
+    width:calc(100% - 2 * var(--gutter));
+    max-width:calc(var(--wrap) - 2 * var(--gutter));
+    margin:-24px auto 40px;
+  }
+  .visitor-card{max-width:400px}
+  .visitor-tab-label{display:inline}
+}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr) 200px;gap:24px 40px}
+  .hero-name{font-size:64px;line-height:64px;text-shadow:4px 4px 0 var(--accent)}
+  .section-grid{grid-template-columns:168px minmax(0,1fr);gap:32px}
+}
+
+@media (max-width:760px){
+  :root{--gutter:20px}
+  body{font-size:17px}
+
+  .site-nav{padding:10px}
+  .nav-links{width:100%;gap:2px 4px}
+  .nav-links a{padding:4px 8px}
+
+  .hero{
+    grid-template-columns:1fr;
+    padding:48px 0 32px;
+  }
+  .portrait{order:-1;width:168px}
+  .portrait figcaption{display:none}
+  .hero-name{margin-top:20px;font-size:48px;line-height:48px;text-shadow:3px 3px 0 var(--accent)}
+  .hero-han{font-size:32px}
+  .hero-lead{font-size:20px;margin-top:24px}
+
+  .section{padding:48px 0}
+  .section-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .section-title{position:static}
+
+  .feed-item,
+  .paper{grid-template-columns:minmax(0,1fr);gap:6px}
+  .service-row{grid-template-columns:minmax(0,1fr)}
+  .chip,
+  .status{white-space:normal}
+
+  .page-head{padding:48px 0 40px}
+  .page-title{font-size:40px;line-height:40px;text-shadow:3px 3px 0 var(--accent)}
+
+  .pub-title{font-size:20px}
+  .callout{padding:32px 20px 22px}
+  .tl-title{font-size:21px}
+}
+
+@media (max-width:360px){
+  .hero-name{font-size:40px;line-height:40px;text-shadow:2px 2px 0 var(--accent)}
+  .page-title{font-size:32px;line-height:32px;text-shadow:2px 2px 0 var(--accent)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .mr-arrival{opacity:1}
+  .mr-top.is-matched{fill:var(--accent)}
+}
+
+@media print{
+  body{background:#fff}
+  .site-nav,.world-counter,.match-rule,.skip,.hero-actions{display:none}
+  .section,.feed-item + .feed-item,.pubs > li + li{background:none}
+  .site-footer,.callout,.abstract,.portrait-frame{box-shadow:none;border:1px solid #000}
+  .abstract-content{display:block}
+}
+
+/* --------------------------------------------------------------------------
+   Icon bitmaps (generated)
+   -------------------------------------------------------------------------- */
+/* gen_icons: ext back up go star plus news shield doc spark flag cap mail pen globe pin */
+.i-ext{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h5v1H2zM5 1h2v1H5zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM6 3h1v1H6zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z'/%3E%3C/svg%3E")}
+.i-back{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h7v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 6h1v1H3z'/%3E%3C/svg%3E")}
+.i-up{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM2 1h3v1H2zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM0 3h1v1H0zM3 3h1v1H3zM6 3h1v1H6zM3 4h1v1H3zM3 5h1v1H3zM3 6h1v1H3z'/%3E%3C/svg%3E")}
+.i-go{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM4 1h1v1H4zM5 2h1v1H5zM0 3h7v1H0zM5 4h1v1H5zM4 5h1v1H4zM3 6h1v1H3z'/%3E%3C/svg%3E")}
+.i-star{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM2 1h3v1H2zM0 2h7v1H0zM1 3h5v1H1zM2 4h3v1H2zM1 5h2v1H1zM4 5h2v1H4zM1 6h1v1H1zM5 6h1v1H5z'/%3E%3C/svg%3E")}
+.i-plus{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM3 1h1v1H3zM3 2h1v1H3zM0 3h7v1H0zM3 4h1v1H3zM3 5h1v1H3zM3 6h1v1H3z'/%3E%3C/svg%3E")}
+.i-news{--w:8;--h:8;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h6v1H1zM0 1h3v1H0zM5 1h3v1H5zM0 2h3v1H0zM5 2h3v1H5zM0 3h3v1H0zM5 3h3v1H5zM0 4h8v1H0zM0 5h3v1H0zM5 5h3v1H5zM1 6h6v1H1zM1 7h2v1H1z'/%3E%3C/svg%3E")}
+.i-shield{--w:7;--h:8;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM0 1h7v1H0zM0 2h3v1H0zM4 2h3v1H4zM0 3h2v1H0zM5 3h2v1H5zM1 4h5v1H1zM1 5h5v1H1zM2 6h3v1H2zM3 7h1v1H3z'/%3E%3C/svg%3E")}
+.i-doc{--w:7;--h:8;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v1H0zM0 1h1v1H0zM3 1h2v1H3zM0 2h1v1H0zM4 2h2v1H4zM0 3h1v1H0zM5 3h1v1H5zM0 4h1v1H0zM2 4h2v1H2zM5 4h1v1H5zM0 5h1v1H0zM5 5h1v1H5zM0 6h1v1H0zM2 6h2v1H2zM5 6h1v1H5zM0 7h6v1H0z'/%3E%3C/svg%3E")}
+.i-spark{--w:7;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM3 1h1v1H3zM2 2h3v1H2zM0 3h7v1H0zM2 4h3v1H2zM3 5h1v1H3zM3 6h1v1H3z'/%3E%3C/svg%3E")}
+.i-flag{--w:7;--h:8;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM0 1h6v1H0zM0 2h7v1H0zM0 3h6v1H0zM0 4h1v1H0zM0 5h1v1H0zM0 6h1v1H0zM0 7h1v1H0z'/%3E%3C/svg%3E")}
+.i-cap{--w:9;--h:6;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1H4zM2 1h5v1H2zM0 2h9v1H0zM2 3h5v1H2zM8 3h1v1H8zM2 4h5v1H2zM8 4h1v1H8zM8 5h1v1H8z'/%3E%3C/svg%3E")}
+.i-mail{--w:8;--h:6;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H0zM0 1h2v1H0zM6 1h2v1H6zM0 2h1v1H0zM2 2h1v1H2zM5 2h1v1H5zM7 2h1v1H7zM0 3h1v1H0zM3 3h2v1H3zM7 3h1v1H7zM0 4h1v1H0zM7 4h1v1H7zM0 5h8v1H0z'/%3E%3C/svg%3E")}
+.i-pen{--w:8;--h:8;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v1H6zM5 1h3v1H5zM4 2h3v1H4zM3 3h3v1H3zM2 4h3v1H2zM1 5h3v1H1zM0 6h2v1H0zM0 7h1v1H0z'/%3E%3C/svg%3E")}
+.i-globe{--w:8;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h4v1H2zM1 1h1v1H1zM3 1h2v1H3zM6 1h1v1H6zM0 2h1v1H0zM3 2h2v1H3zM7 2h1v1H7zM0 3h8v1H0zM0 4h1v1H0zM3 4h2v1H3zM7 4h1v1H7zM1 5h1v1H1zM3 5h2v1H3zM6 5h1v1H6zM2 6h4v1H2z'/%3E%3C/svg%3E")}
+.i-pin{--w:5;--h:7;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h3v1H1zM0 1h5v1H0zM0 2h2v1H0zM3 2h2v1H3zM0 3h5v1H0zM1 4h3v1H1zM2 5h1v1H2zM2 6h1v1H2z'/%3E%3C/svg%3E")}
