@@ -1,8 +1,6 @@
 name: Update World Visitors
 
 on:
-  schedule:
-    - cron: "13 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,10 +22,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch Umami statistics
+      - name: Fetch GoatCounter statistics
         run: node scripts/update-world-visitors.mjs
         env:
-          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          GOATCOUNTER_SITE: ${{ secrets.GOATCOUNTER_SITE }}
+          GOATCOUNTER_API_KEY: ${{ secrets.GOATCOUNTER_API_KEY }}
 
       - name: Commit refreshed statistics
         run: |
