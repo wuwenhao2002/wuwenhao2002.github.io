@@ -1,32 +1,21 @@
 import { mkdir, writeFile } from "node:fs/promises";
 
-const siteInput = process.env.GOATCOUNTER_SITE;
 const apiKey = process.env.GOATCOUNTER_API_KEY;
-
-if (!siteInput) throw new Error("Missing GOATCOUNTER_SITE secret.");
 if (!apiKey) throw new Error("Missing GOATCOUNTER_API_KEY secret.");
 
-function getSiteOrigin(value) {
-  const input = value.trim();
-  const url = input.startsWith("https://") || input.startsWith("http://")
-    ? new URL(input)
-    : new URL("https://" + (input.includes(".") ? input : input + ".goatcounter.com"));
-
-  if (url.protocol !== "https:") {
-    throw new Error("GoatCounter must be accessed over HTTPS.");
-  }
-  return url.origin;
-}
-
-const apiBase = getSiteOrigin(siteInput) + "/api/v0";
+const apiBase = "https://wenhao.goatcounter.com/api/v0";
 const headers = {
   Accept: "application/json",
+  "Content-Type": "application/json",
   Authorization: "Bearer " + apiKey,
 };
-const end = new Date();
+
+// GoatCounter's stats endpoints expect start/end rounded to the hour.
+const endDate = new Date();
+endDate.setUTCMinutes(0, 0, 0);
 const range = {
   start: "1970-01-01T00:00:00Z",
-  end: end.toISOString(),
+  end: endDate.toISOString(),
 };
 
 async function getJson(path, params = {}) {
@@ -45,11 +34,13 @@ async function getJson(path, params = {}) {
   return data;
 }
 
+// This endpoint returns the total number of visitors for the selected date range.
 const total = await getJson("/stats/total");
 if (!Number.isFinite(Number(total.total))) {
   throw new Error("Unexpected GoatCounter total-statistics response.");
 }
 
+// The locations endpoint returns {stats:[{id,name,count}], more}; fetch all rows.
 const locations = [];
 let offset = 0;
 while (true) {
@@ -68,22 +59,16 @@ const displayNames = new Intl.DisplayNames(["en"], { type: "region" });
 const grouped = new Map();
 
 for (const item of locations) {
-  const rawId = String(item.id || "");
-  const code = rawId.slice(0, 2).toUpperCase();
+  const rawId = String(item.id || "").trim().toUpperCase();
+  const code = /^[A-Z]{2}$/.test(rawId) ? rawId : "";
   const count = Number(item.count) || 0;
   if (count <= 0) continue;
 
-  const validCode = /^[A-Z]{2}$/.test(code) ? code : "";
-  const name = validCode
-    ? (displayNames.of(validCode) || String(item.name || validCode))
-    : String(item.name || "Unknown");
-
-  const key = validCode || name;
-  const previous = grouped.get(key) || {
-    code: validCode,
-    name,
-    visitors: 0,
-  };
+  const name = String(
+    item.name || (code ? displayNames.of(code) : "Unknown")
+  );
+  const key = code || name;
+  const previous = grouped.get(key) || { code, name, visitors: 0 };
   previous.visitors += count;
   grouped.set(key, previous);
 }
@@ -91,7 +76,7 @@ for (const item of locations) {
 const countries = [...grouped.values()].sort((a, b) => b.visitors - a.visitors);
 const data = {
   provider: "GoatCounter",
-  updatedAt: end.toISOString(),
+  updatedAt: new Date().toISOString(),
   stats: { visitors: Number(total.total) },
   countries,
 };
