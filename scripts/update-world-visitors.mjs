@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 
-const apiKey = process.env.GOATCOUNTER_API_KEY;
+const apiKey = (process.env.GOATCOUNTER_API_KEY || "").trim();
 if (!apiKey) throw new Error("Missing GOATCOUNTER_API_KEY secret.");
 
 const apiBase = "https://wenhao.goatcounter.com/api/v0";
@@ -18,8 +18,8 @@ const range = {
   end: endDate.toISOString(),
 };
 
-async function getJson(path, params = {}) {
-  const query = new URLSearchParams({ ...range, ...params });
+async function getJson(path, params = {}, useDateRange = true) {
+  const query = new URLSearchParams({ ...(useDateRange ? range : {}), ...params });
   const response = await fetch(apiBase + path + "?" + query.toString(), { headers });
   const body = await response.text();
 
@@ -33,6 +33,10 @@ async function getJson(path, params = {}) {
   }
   return data;
 }
+
+// Validate the token first, separately from statistics permissions or parameters.
+await getJson("/me", {}, false);
+console.log("GoatCounter API token accepted.");
 
 // This endpoint returns the total number of visitors for the selected date range.
 const total = await getJson("/stats/total");
