@@ -200,17 +200,25 @@
                 aria-label="Close visitor counter" title="Close"></button>
       </div>
       <div class="visitor-card-body">
-        <div class="visitor-card-label">
-          <span>Regions / Visits</span>
+        <div class="visitor-stats" aria-label="Visitor summary">
+          <div class="visitor-metric">
+            <span class="visitor-metric-label">Visitors</span>
+            <strong class="visitor-metric-value" id="visitor-total">—</strong>
+          </div>
+          <div class="visitor-metric">
+            <span class="visitor-metric-label">Pageviews</span>
+            <strong class="visitor-metric-value" id="visitor-pageviews">—</strong>
+          </div>
         </div>
-        <a class="visitor-counter-link" href="https://info.flagcounter.com/8EHJ">
-          <img class="visitor-counter-image"
-               src="https://s05.flagcounter.com/count2/8EHJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_0/percent_0/"
-               alt="Flag Counter" border="0">
-        </a>
-        <p class="visitor-note">
-          Counts are approximate ·
-          <a href="https://info.flagcounter.com/8EHJ" target="_blank" rel="noopener noreferrer">counter info</a>
+        <div class="visitor-card-label">
+          <span>Top countries</span>
+          <span id="visitor-country-count">—</span>
+        </div>
+        <ol class="visitor-country-list" id="visitor-country-list" aria-live="polite">
+          <li class="visitor-empty">Analytics data will appear after the first sync.</li>
+        </ol>
+        <p class="visitor-note" id="visitor-updated">
+          Data syncs every 6 hours · <a href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer">Umami Analytics</a>
         </p>
       </div>
     </div>
@@ -225,16 +233,105 @@
       var card=document.getElementById("visitor-card");
       var close=document.getElementById("visitor-close");
       var tab=document.getElementById("visitor-tab");
-      // Each page visit starts minimized, regardless of prior interactions.
+      var total=document.getElementById("visitor-total");
+      var pageviews=document.getElementById("visitor-pageviews");
+      var countryCount=document.getElementById("visitor-country-count");
+      var countryList=document.getElementById("visitor-country-list");
+      var updated=document.getElementById("visitor-updated");
+      var numberFormat=new Intl.NumberFormat();
+      var countryNames=new Intl.DisplayNames(["en"],{type:"region"});
+
       function setMinimized(minimized){
         dock.classList.toggle("is-minimized",minimized);
         card.setAttribute("aria-hidden",String(minimized));
         tab.setAttribute("aria-expanded",String(!minimized));
       }
-      close.addEventListener("click",function(){setMinimized(true)});
-      tab.addEventListener("click",function(){setMinimized(false)});
+      function flagFor(code){
+        code=String(code||"").toUpperCase();
+        if(!/^[A-Z]{2}$/.test(code)||code==="ZZ")return "🌐";
+        return String.fromCodePoint(
+          code.charCodeAt(0)+127397,
+          code.charCodeAt(1)+127397
+        );
+      }
+      function countryName(code){
+        try{return countryNames.of(code)||code;}
+        catch(_){return code;}
+      }
+      function showEmpty(message){
+        countryList.replaceChildren();
+        var item=document.createElement("li");
+        item.className="visitor-empty";
+        item.textContent=message;
+        countryList.appendChild(item);
+      }
+      function render(data){
+        if(!data||!data.stats){
+          total.textContent="—";
+          pageviews.textContent="—";
+          countryCount.textContent="—";
+          showEmpty("Analytics data will appear after the first sync.");
+          return;
+        }
+        total.textContent=numberFormat.format(Number(data.stats.visitors)||0);
+        pageviews.textContent=numberFormat.format(Number(data.stats.pageviews)||0);
+        var countries=Array.isArray(data.countries)?data.countries:[];
+        countryCount.textContent=numberFormat.format(countries.length);
+        var top=countries.slice().sort(function(a,b){return b.visitors-a.visitors;}).slice(0,6);
+        if(!top.length){
+          showEmpty("No country data available yet.");
+        }else{
+          countryList.replaceChildren();
+          var max=Math.max.apply(null,top.map(function(x){return Number(x.visitors)||0;}))||1;
+          top.forEach(function(country){
+            var code=String(country.code||"");
+            var count=Number(country.visitors)||0;
+            var item=document.createElement("li");
+            item.className="visitor-country-item";
+            var row=document.createElement("div");
+            row.className="visitor-country-row";
+            var flag=document.createElement("span");
+            flag.className="visitor-country-flag";
+            flag.setAttribute("aria-hidden","true");
+            flag.textContent=flagFor(code);
+            var name=document.createElement("span");
+            name.className="visitor-country-name";
+            name.textContent=countryName(code);
+            var value=document.createElement("span");
+            value.className="visitor-country-count";
+            value.textContent=numberFormat.format(count);
+            var track=document.createElement("div");
+            track.className="visitor-country-track";
+            var fill=document.createElement("span");
+            fill.className="visitor-country-fill";
+            fill.style.width=Math.max(2,count/max*100)+"%";
+            track.appendChild(fill);
+            row.append(flag,name,value);
+            item.append(row,track);
+            countryList.appendChild(item);
+          });
+        }
+        if(data.updatedAt){
+          updated.textContent="Updated "+new Date(data.updatedAt).toLocaleString()+" · ";
+          var link=document.createElement("a");
+          link.href="https://cloud.umami.is/";
+          link.target="_blank";
+          link.rel="noopener noreferrer";
+          link.textContent="Umami";
+          updated.appendChild(link);
+        }
+      }
+
+      close.addEventListener("click",function(){setMinimized(true);});
+      tab.addEventListener("click",function(){setMinimized(false);});
       setMinimized(true);
+      fetch("assets/data/world-visitors.json",{cache:"no-store"})
+        .then(function(response){
+          if(!response.ok)throw new Error("Stats file is not available.");
+          return response.json();
+        })
+        .then(render)
+        .catch(function(){showEmpty("Visitor statistics are temporarily unavailable.");});
     })();
-  </script>
-</body>
+  </script>/body>
 </html>
