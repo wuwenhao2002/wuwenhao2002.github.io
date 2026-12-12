@@ -21,7 +21,7 @@
 <link rel="preload" href="assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dotgothic16-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
-<script defer src="https://cloud.umami.is/script.js" data-website-id="7b08b4a7-fb64-4359-8c74-eb9496518eb0"></script>
+<script defer src="https://www.goatcounter.com/script.js" data-website-id="7b08b4a7-fb64-4359-8c74-eb9496518eb0"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -206,19 +206,18 @@
             <strong class="visitor-metric-value" id="visitor-total">—</strong>
           </div>
           <div class="visitor-metric">
-            <span class="visitor-metric-label">Pageviews</span>
-            <strong class="visitor-metric-value" id="visitor-pageviews">—</strong>
+            <span class="visitor-metric-label">Countries</span>
+            <strong class="visitor-metric-value" id="visitor-country-count">—</strong>
           </div>
         </div>
         <div class="visitor-card-label">
           <span>Top countries</span>
-          <span id="visitor-country-count">—</span>
         </div>
         <ol class="visitor-country-list" id="visitor-country-list" aria-live="polite">
-          <li class="visitor-empty">Analytics data will appear after the first sync.</li>
+          <li class="visitor-empty">Connect GoatCounter to display visitor statistics.</li>
         </ol>
         <p class="visitor-note" id="visitor-updated">
-          Data syncs every 6 hours · <a href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer">Umami Analytics</a>
+          GoatCounter analytics · <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">GoatCounter</a>
         </p>
       </div>
     </div>
@@ -234,7 +233,6 @@
       var close=document.getElementById("visitor-close");
       var tab=document.getElementById("visitor-tab");
       var total=document.getElementById("visitor-total");
-      var pageviews=document.getElementById("visitor-pageviews");
       var countryCount=document.getElementById("visitor-country-count");
       var countryList=document.getElementById("visitor-country-list");
       var updated=document.getElementById("visitor-updated");
@@ -268,13 +266,11 @@
       function render(data){
         if(!data||!data.stats){
           total.textContent="—";
-          pageviews.textContent="—";
           countryCount.textContent="—";
           showEmpty("Analytics data will appear after the first sync.");
           return;
         }
         total.textContent=numberFormat.format(Number(data.stats.visitors)||0);
-        pageviews.textContent=numberFormat.format(Number(data.stats.pageviews)||0);
         var countries=Array.isArray(data.countries)?data.countries:[];
         countryCount.textContent=numberFormat.format(countries.length);
         var top=countries.slice().sort(function(a,b){return b.visitors-a.visitors;}).slice(0,6);
@@ -284,7 +280,7 @@
           countryList.replaceChildren();
           var max=Math.max.apply(null,top.map(function(x){return Number(x.visitors)||0;}))||1;
           top.forEach(function(country){
-            var code=String(country.code||"");
+            var code=String(country.code||"").split("-")[0].toUpperCase();
             var count=Number(country.visitors)||0;
             var item=document.createElement("li");
             item.className="visitor-country-item";
@@ -296,7 +292,7 @@
             flag.textContent=flagFor(code);
             var name=document.createElement("span");
             name.className="visitor-country-name";
-            name.textContent=countryName(code);
+            name.textContent=country.name||countryName(code);
             var value=document.createElement("span");
             value.className="visitor-country-count";
             value.textContent=numberFormat.format(count);
@@ -314,10 +310,10 @@
         if(data.updatedAt){
           updated.textContent="Updated "+new Date(data.updatedAt).toLocaleString()+" · ";
           var link=document.createElement("a");
-          link.href="https://cloud.umami.is/";
+          link.href="https://www.goatcounter.com/";
           link.target="_blank";
           link.rel="noopener noreferrer";
-          link.textContent="Umami";
+          link.textContent="GoatCounter";
           updated.appendChild(link);
         }
       }
