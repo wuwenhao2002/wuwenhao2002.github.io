@@ -1,73 +1,109 @@
 import { mkdir, writeFile } from "node:fs/promises";
 
-const websiteId = "7b08b4a7-fb64-4359-8c74-eb9496518eb0";
-const apiKey = process.env.UMAMI_API_KEY;
+const siteInput = process.env.GOATCOUNTER_SITE;
+const apiKey = process.env.GOATCOUNTER_API_KEY;
 
-if (!apiKey) {
-  throw new Error("Missing UMAMI_API_KEY secret.");
+if (!siteInput) throw new Error("Missing GOATCOUNTER_SITE secret.");
+if (!apiKey) throw new Error("Missing GOATCOUNTER_API_KEY secret.");
+
+function getSiteOrigin(value) {
+  const input = value.trim();
+  const url = input.startsWith("https://") || input.startsWith("http://")
+    ? new URL(input)
+    : new URL("https://" + (input.includes(".") ? input : input + ".goatcounter.com"));
+
+  if (url.protocol !== "https:") {
+    throw new Error("GoatCounter must be accessed over HTTPS.");
+  }
+  return url.origin;
 }
 
-const endAt = Date.now();
-const range = new URLSearchParams({ startAt: "0", endAt: String(endAt) });
-const base = `https://api.umami.is/v1/websites/${websiteId}`;
+const apiBase = getSiteOrigin(siteInput) + "/api/v0";
 const headers = {
   Accept: "application/json",
-  Authorization: `Bearer ${apiKey}`,
+  Authorization: "Bearer " + apiKey,
+};
+const end = new Date();
+const range = {
+  start: "1970-01-01T00:00:00Z",
+  end: end.toISOString(),
 };
 
-async function getJson(url) {
-  const response = await fetch(url, { headers });
+async function getJson(path, params = {}) {
+  const query = new URLSearchParams({ ...range, ...params });
+  const response = await fetch(apiBase + path + "?" + query.toString(), { headers });
   const body = await response.text();
 
   if (!response.ok) {
-    throw new Error(`Umami API returned ${response.status}: ${body.slice(0, 500)}`);
+    throw new Error("GoatCounter API returned " + response.status + ": " + body.slice(0, 500));
   }
 
-  return JSON.parse(body);
+  const data = JSON.parse(body);
+  if (data.error || data.errors) {
+    throw new Error("GoatCounter API error: " + JSON.stringify(data.error || data.errors));
+  }
+  return data;
 }
 
-function metricValue(value) {
-  const number = typeof value === "object" && value !== null
-    ? Number(value.value)
-    : Number(value);
-  return Number.isFinite(number) ? number : 0;
+const total = await getJson("/stats/total");
+if (!Number.isFinite(Number(total.total))) {
+  throw new Error("Unexpected GoatCounter total-statistics response.");
 }
 
-const [stats, countryMetrics] = await Promise.all([
-  getJson(`${base}/stats?${range}`),
-  getJson(`${base}/metrics?${range}&type=country&limit=500`),
-]);
-
-if (!Array.isArray(countryMetrics)) {
-  throw new Error("Unexpected country metrics response from Umami.");
+const locations = [];
+let offset = 0;
+while (true) {
+  const result = await getJson("/stats/locations", {
+    limit: "100",
+    offset: String(offset),
+  });
+  const batch = Array.isArray(result.stats) ? result.stats : [];
+  locations.push(...batch);
+  if (!result.more || batch.length === 0) break;
+  offset += batch.length;
+  if (offset > 5000) throw new Error("Too many location rows; stopping pagination.");
 }
 
-const countries = countryMetrics
-  .map(({ x, y }) => ({
-    code: String(x ?? "").trim(),
-    visitors: metricValue(y),
-  }))
-  .filter(({ code, visitors }) => code && visitors > 0)
-  .sort((a, b) => b.visitors - a.visitors);
+const displayNames = new Intl.DisplayNames(["en"], { type: "region" });
+const grouped = new Map();
 
+for (const item of locations) {
+  const rawId = String(item.id || "");
+  const code = rawId.slice(0, 2).toUpperCase();
+  const count = Number(item.count) || 0;
+  if (count <= 0) continue;
+
+  const validCode = /^[A-Z]{2}$/.test(code) ? code : "";
+  const name = validCode
+    ? (displayNames.of(validCode) || String(item.name || validCode))
+    : String(item.name || "Unknown");
+
+  const key = validCode || name;
+  const previous = grouped.get(key) || {
+    code: validCode,
+    name,
+    visitors: 0,
+  };
+  previous.visitors += count;
+  grouped.set(key, previous);
+}
+
+const countries = [...grouped.values()].sort((a, b) => b.visitors - a.visitors);
 const data = {
-  updatedAt: new Date(endAt).toISOString(),
-  period: { startAt: 0, endAt },
-  stats: {
-    visitors: metricValue(stats.visitors),
-    pageviews: metricValue(stats.pageviews),
-    visits: metricValue(stats.visits),
-  },
+  provider: "GoatCounter",
+  updatedAt: end.toISOString(),
+  stats: { visitors: Number(total.total) },
   countries,
 };
 
 await mkdir("assets/data", { recursive: true });
 await writeFile(
   "assets/data/world-visitors.json",
-  `${JSON.stringify(data, null, 2)}\n`,
+  JSON.stringify(data, null, 2) + "\n",
   "utf8",
 );
 
 console.log(
-  `Updated World Visitors: ${data.stats.visitors} visitors, ${countries.length} countries.`,
+  "Updated World Visitors from GoatCounter: " +
+  data.stats.visitors + " visitors across " + countries.length + " countries.",
 );
