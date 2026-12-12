@@ -1,6 +1,9 @@
 name: Update World Visitors
 
 on:
+  push:
+    paths:
+      - ".github/workflows/update-world-visitors.yml"
   schedule:
     - cron: "13 */6 * * *"
   workflow_dispatch:
