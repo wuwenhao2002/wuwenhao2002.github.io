@@ -791,7 +791,7 @@ mark{
 @keyframes blink{50%{opacity:0}}
 
 /* --------------------------------------------------------------------------
-   Floating visitor log (home page). Native presentation of cached Umami data.
+   Floating visitor log (home page). Native presentation of cached GoatCounter data.
    -------------------------------------------------------------------------- */
 .world-counter{
   position:fixed;
